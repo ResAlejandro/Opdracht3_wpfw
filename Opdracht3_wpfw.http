@@ -1,0 +1,6 @@
+@Opdracht3_wpfw_HostAddress = http://localhost:5036
+
+GET {{Opdracht3_wpfw_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
