@@ -1,17 +1,18 @@
-﻿using Opdracht3_wpfw.Models;
+﻿using Opdracht3_wpfw.Dtos;
+using Opdracht3_wpfw.Models;
 
 namespace Opdracht3_wpfw.Services
 {
     public interface IProjectService
     {
       
-        Task<List<Project>> GetAllProjectsAsync();
+        Task<List<ProjectResponse>> GetAllProjectsAsync();
         
-        Task<Project?> GetProjectByIdAsync(int id);
+        Task<ProjectResponse?> GetProjectByIdAsync(int id);
 
-        Task<Project> AddProjectAsync(Project project);
+        Task<ProjectResponse> AddProjectAsync(CreateProjectRequest project);
 
-        Task<bool> UpdateProjectAsync(int id, Project project);
+        Task<bool> UpdateProjectAsync(int id, UpdateProjectRequest project);
 
         Task<bool> DeleteProjectAsync(int id);
 
