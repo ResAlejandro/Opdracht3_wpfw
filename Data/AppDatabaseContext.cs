@@ -6,5 +6,7 @@ namespace Opdracht3_wpfw.Data
     public class AppDatabaseContext(DbContextOptions<AppDatabaseContext> options) : DbContext (options)
     {
         public DbSet<Project> Projects => Set<Project>();
+
+        public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
     }
 }
