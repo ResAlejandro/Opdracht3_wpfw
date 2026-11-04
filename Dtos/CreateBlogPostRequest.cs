@@ -1,11 +1,13 @@
-﻿namespace Opdracht3_wpfw.Dtos
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Opdracht3_wpfw.Dtos
 {
     public class CreateBlogPostRequest
     {
-       public int Id { get; set; }
-
+        [Required, MaxLength(200)]
         public string Title { get; set; } = string.Empty;
 
+        [Required]
         public string Text { get; set; } = string.Empty;
 
         public DateTime PublicationDate { get; set; }

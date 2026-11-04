@@ -13,6 +13,7 @@ builder.Services.AddSwaggerGen();
 
 //Hier koppel ik mijn interface services aan services
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IBlogPostService, BlogPostService>();
 
 //Db connectie gebruik de default conectie die te vinden is in de AppSettings
 builder.Services.AddDbContext<AppDatabaseContext>(options =>
