@@ -1,4 +1,5 @@
 ﻿using Azure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Opdracht3_wpfw.Dtos;
@@ -13,13 +14,15 @@ namespace Opdracht3_wpfw.Controllers
     public class BlogPostController(IBlogPostService service) : ControllerBase
     {
         // Alle blogPosten ophalen
+        [Authorize]
         [HttpGet("GetAll")]
         public async Task<ActionResult<List<BlogPostResponse>>> GetBlogPosts()
             => Ok(await service.GetAllBlogPostsAsync());
 
-        
+
 
         // 1 blogPost ophalen op basis van id
+        [Authorize]
         [HttpGet("Get/{id}")]
         public async Task<ActionResult<BlogPostResponse>> GetBlogPost(int id)
         {
@@ -32,6 +35,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //BlogPost aanmaken
+        [Authorize(Roles ="Editor, Admin")]
         [HttpPost("Add")]
         public async Task<ActionResult<BlogPostResponse>> AddBlogPost(CreateBlogPostRequest blogPost)
         {
@@ -40,6 +44,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Een blogPost updaten
+        [Authorize(Roles = "Editor, Admin")]
         [HttpPut("Update/{id}")]
         public async Task<ActionResult> UpdateBlogPost(int id, UpdateBlogPostRequest blogPost)
         {
@@ -48,6 +53,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Een blogPost verwijderen
+        [Authorize(Roles = "Editor, Admin")]
         [HttpDelete("Delete/{id}")]
         public async Task<ActionResult> DeleteBlogPost(int id)
         {

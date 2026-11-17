@@ -1,12 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Opdracht3_wpfw.Models;
 
 namespace Opdracht3_wpfw.Data
 {
-    public class AppDatabaseContext(DbContextOptions<AppDatabaseContext> options) : DbContext (options)
+    public class AppDatabaseContext : IdentityDbContext<User>
     {
-        public DbSet<Project> Projects => Set<Project>();
+        public AppDatabaseContext(DbContextOptions<AppDatabaseContext> options) : base(options) { }
+        public DbSet<Project> Projects { get; set; }
+        public DbSet<BlogPost> BlogPosts { get; set; }
 
-        public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
     }
 }

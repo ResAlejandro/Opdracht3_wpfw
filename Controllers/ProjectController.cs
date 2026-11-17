@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Opdracht3_wpfw.Dtos;
 using Opdracht3_wpfw.Models;
@@ -12,11 +13,13 @@ namespace Opdracht3_wpfw.Controllers
     public class ProjectController(IProjectService service) : ControllerBase
     {
         // Alle projecten ophalen
+        [Authorize]
         [HttpGet("GetAll")]
         public async Task<ActionResult<List<ProjectResponse>>> GetProjects()
             => Ok(await service.GetAllProjectsAsync());
 
         // 1 project ophalen op basis van id
+        [Authorize]
         [HttpGet("Get/{id}")]
         public async Task<ActionResult<ProjectResponse>> GetProject(int id)
         {
@@ -29,6 +32,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Project aanmaken
+        [Authorize(Roles = "Editor, Admin")]
         [HttpPost("Add")]
         public async Task<ActionResult<ProjectResponse>> AddProject(CreateProjectRequest project)
         {
@@ -37,6 +41,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Een project updaten
+        [Authorize(Roles = "Editor, Admin")]
         [HttpPut("Update/{id}")]
         public async Task<ActionResult> UpdateProject(int id, UpdateProjectRequest project)
         {
@@ -45,6 +50,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Een project verwijderen
+        [Authorize(Roles = "Editor, Admin")]
         [HttpDelete("Delete/{id}")]
         public async Task<ActionResult> DeleteProject(int id)
         {
