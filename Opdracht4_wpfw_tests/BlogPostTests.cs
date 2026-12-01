@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using Opdracht3_wpfw.Policy;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace Opdracht4_wpfw_tests;
@@ -24,14 +25,15 @@ public class BlogPostTests : IDisposable
     }
 
     // ---------- 1. GET GetAll ----------
+
     [Fact]
     public async Task GetAll_AsGast_ReturnsAllExistingPosts()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         await CreatePostAsync(editor, "Eerste", "A");
         await CreatePostAsync(editor, "Tweede", "B");
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.GetAsync("api/BlogPost/GetAll");
@@ -58,13 +60,14 @@ public class BlogPostTests : IDisposable
     }
 
     // ---------- 2. GET Get/{id} ----------
+
     [Fact]
     public async Task Get_ExistingId_ReturnsThatPost()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreatePostAsync(editor, "Mijn titel", "Mijn inhoud");
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.GetAsync($"api/BlogPost/Get/{created.Id}");
@@ -82,7 +85,7 @@ public class BlogPostTests : IDisposable
     public async Task Get_UnknownId_ReturnsNotFound()
     {
         // Arrange
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.GetAsync("api/BlogPost/Get/99999");
@@ -93,9 +96,10 @@ public class BlogPostTests : IDisposable
     }
 
     // ---------- 3. POST Add ----------
+
     [Theory]
-    [InlineData("Editor")]
-    [InlineData("Admin")]
+    [InlineData(Roles.Editor)]
+    [InlineData(Roles.Admin)]
     public async Task Add_AsEditorOrAdmin_ReturnsCreated_AndPostIsStored(string role)
     {
         // Arrange
@@ -123,7 +127,7 @@ public class BlogPostTests : IDisposable
     public async Task Add_AsGast_ReturnsForbidden_AndNothingIsStored()
     {
         // Arrange
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.PostAsJsonAsync("api/BlogPost/Add", NewBody("Mag niet", "x"));
@@ -151,7 +155,7 @@ public class BlogPostTests : IDisposable
     public async Task Add_EmptyTitleAndText_ReturnsBadRequest_AndNothingIsStored()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
 
         // Act
         var response = await editor.PostAsJsonAsync("api/BlogPost/Add", NewBody("", ""));
@@ -169,7 +173,7 @@ public class BlogPostTests : IDisposable
     public async Task Add_TitleLongerThan200Characters_ReturnsBadRequest()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var tooLongTitle = new string('a', 201);
 
         // Act
@@ -181,9 +185,10 @@ public class BlogPostTests : IDisposable
     }
 
     // ---------- 4. PUT Update/{id} ----------
+
     [Theory]
-    [InlineData("Editor")]
-    [InlineData("Admin")]
+    [InlineData(Roles.Editor)]
+    [InlineData(Roles.Admin)]
     public async Task Update_AsEditorOrAdmin_ReturnsNoContent_AndDataIsChanged(string role)
     {
         // Arrange
@@ -205,9 +210,9 @@ public class BlogPostTests : IDisposable
     public async Task Update_AsGast_ReturnsForbidden_AndDataIsUnchanged()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreatePostAsync(editor, "Origineel", "Blijft");
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.PutAsJsonAsync($"api/BlogPost/Update/{created.Id}",
@@ -221,10 +226,23 @@ public class BlogPostTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_Unauthenticated_ReturnsUnauthorized()
+    {
+        // Arrange
+        var client = _factory.CreateAnonymousClient();
+
+        // Act
+        var response = await client.PutAsJsonAsync("api/BlogPost/Update/1", NewBody("x", "y"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Update_UnknownId_ReturnsNotFound()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
 
         // Act
         var response = await editor.PutAsJsonAsync("api/BlogPost/Update/99999", NewBody("x", "y"));
@@ -238,7 +256,7 @@ public class BlogPostTests : IDisposable
     public async Task Update_InvalidInput_ReturnsBadRequest_AndDataIsUnchanged()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreatePostAsync(editor, "Origineel", "Inhoud");
 
         // Act
@@ -252,9 +270,10 @@ public class BlogPostTests : IDisposable
     }
 
     // ---------- 5. DELETE Delete/{id} ----------
+
     [Theory]
-    [InlineData("Editor")]
-    [InlineData("Admin")]
+    [InlineData(Roles.Editor)]
+    [InlineData(Roles.Admin)]
     public async Task Delete_AsEditorOrAdmin_ReturnsNoContent_AndPostIsRemoved(string role)
     {
         // Arrange
@@ -273,9 +292,9 @@ public class BlogPostTests : IDisposable
     public async Task Delete_AsGast_ReturnsForbidden_AndPostStillExists()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreatePostAsync(editor);
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.DeleteAsync($"api/BlogPost/Delete/{created.Id}");
@@ -286,10 +305,23 @@ public class BlogPostTests : IDisposable
     }
 
     [Fact]
+    public async Task Delete_Unauthenticated_ReturnsUnauthorized()
+    {
+        // Arrange
+        var client = _factory.CreateAnonymousClient();
+
+        // Act
+        var response = await client.DeleteAsync("api/BlogPost/Delete/1");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Delete_UnknownId_ReturnsNotFound()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
 
         // Act
         var response = await editor.DeleteAsync("api/BlogPost/Delete/99999");

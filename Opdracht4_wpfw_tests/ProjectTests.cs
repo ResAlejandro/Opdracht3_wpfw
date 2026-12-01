@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using Opdracht3_wpfw.Policy;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace Opdracht4_wpfw_tests;
@@ -36,14 +37,15 @@ public class ProjectTests : IDisposable
     }
 
     // ---------- 1. GET GetAll ----------
+
     [Fact]
     public async Task GetAll_AsGast_ReturnsAllExistingProjects()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         await CreateProjectAsync(editor, "Alpha", "A");
         await CreateProjectAsync(editor, "Beta", "B");
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.GetAsync("api/Project/GetAll");
@@ -70,13 +72,14 @@ public class ProjectTests : IDisposable
     }
 
     // ---------- 2. GET Get/{id} ----------
+
     [Fact]
     public async Task Get_ExistingId_ReturnsThatProject()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreateProjectAsync(editor, "Zoekmij", "Details");
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.GetAsync($"api/Project/Get/{created.Id}");
@@ -96,7 +99,7 @@ public class ProjectTests : IDisposable
     public async Task Get_UnknownId_ReturnsNotFound()
     {
         // Arrange
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.GetAsync("api/Project/Get/99999");
@@ -107,9 +110,10 @@ public class ProjectTests : IDisposable
     }
 
     // ---------- 3. POST Add ----------
+
     [Theory]
-    [InlineData("Editor")]
-    [InlineData("Admin")]
+    [InlineData(Roles.Editor)]
+    [InlineData(Roles.Admin)]
     public async Task Add_AsEditorOrAdmin_ReturnsCreated_AndProjectIsStored(string role)
     {
         // Arrange
@@ -140,7 +144,7 @@ public class ProjectTests : IDisposable
     public async Task Add_AsGast_ReturnsForbidden_AndNothingIsStored()
     {
         // Arrange
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.PostAsJsonAsync("api/Project/Add", CreateBody("Mag niet"));
@@ -168,7 +172,7 @@ public class ProjectTests : IDisposable
     public async Task Add_EmptyFields_ReturnsBadRequest_AndNothingIsStored()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
 
         // Act
         var response = await editor.PostAsJsonAsync("api/Project/Add", CreateBody("", "", "", ""));
@@ -186,7 +190,7 @@ public class ProjectTests : IDisposable
     public async Task Add_TitleLongerThan200Characters_ReturnsBadRequest()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
 
         // Act
         var response = await editor.PostAsJsonAsync("api/Project/Add", CreateBody(new string('a', 201)));
@@ -197,9 +201,10 @@ public class ProjectTests : IDisposable
     }
 
     // ---------- 4. PUT Update/{id} ----------
+
     [Theory]
-    [InlineData("Editor")]
-    [InlineData("Admin")]
+    [InlineData(Roles.Editor)]
+    [InlineData(Roles.Admin)]
     public async Task Update_AsEditorOrAdmin_ReturnsNoContent_AndDataIsChanged(string role)
     {
         // Arrange
@@ -223,9 +228,9 @@ public class ProjectTests : IDisposable
     public async Task Update_AsGast_ReturnsForbidden_AndDataIsUnchanged()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreateProjectAsync(editor, "Origineel", "Blijft");
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.PutAsJsonAsync($"api/Project/Update/{created.Id}",
@@ -239,10 +244,23 @@ public class ProjectTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_Unauthenticated_ReturnsUnauthorized()
+    {
+        // Arrange
+        var client = _factory.CreateAnonymousClient();
+
+        // Act
+        var response = await client.PutAsJsonAsync("api/Project/Update/1", UpdateBody(1, "x", "y"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Update_UnknownId_ReturnsNotFound()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
 
         // Act
         var response = await editor.PutAsJsonAsync("api/Project/Update/99999", UpdateBody(99999, "x", "y"));
@@ -256,7 +274,7 @@ public class ProjectTests : IDisposable
     public async Task Update_InvalidInput_ReturnsBadRequest_AndDataIsUnchanged()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreateProjectAsync(editor, "Origineel", "Omschrijving");
 
         // Act
@@ -271,9 +289,10 @@ public class ProjectTests : IDisposable
     }
 
     // ---------- 5. DELETE Delete/{id} ----------
+
     [Theory]
-    [InlineData("Editor")]
-    [InlineData("Admin")]
+    [InlineData(Roles.Editor)]
+    [InlineData(Roles.Admin)]
     public async Task Delete_AsEditorOrAdmin_ReturnsNoContent_AndProjectIsRemoved(string role)
     {
         // Arrange
@@ -292,9 +311,9 @@ public class ProjectTests : IDisposable
     public async Task Delete_AsGast_ReturnsForbidden_AndProjectStillExists()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
         var created = await CreateProjectAsync(editor);
-        var gast = await _factory.CreateClientForRoleAsync("Gast");
+        var gast = await _factory.CreateClientForRoleAsync(Roles.Gast);
 
         // Act
         var response = await gast.DeleteAsync($"api/Project/Delete/{created.Id}");
@@ -305,10 +324,23 @@ public class ProjectTests : IDisposable
     }
 
     [Fact]
+    public async Task Delete_Unauthenticated_ReturnsUnauthorized()
+    {
+        // Arrange
+        var client = _factory.CreateAnonymousClient();
+
+        // Act
+        var response = await client.DeleteAsync("api/Project/Delete/1");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Delete_UnknownId_ReturnsNotFound()
     {
         // Arrange
-        var editor = await _factory.CreateClientForRoleAsync("Editor");
+        var editor = await _factory.CreateClientForRoleAsync(Roles.Editor);
 
         // Act
         var response = await editor.DeleteAsync("api/Project/Delete/99999");

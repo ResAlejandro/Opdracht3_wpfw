@@ -58,20 +58,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         });
     }
 
-    protected override IHost CreateHost(IHostBuilder builder)
-    {
-        var host = base.CreateHost(builder);
-
-        // Program.cs maakt de rollen niet aan in "Testing", dus dat doen we hier.
-        using var scope = host.Services.CreateScope();
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        foreach (var role in new[] { "Gast", "Editor", "Admin" })
-        {
-            if (!roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
-                roleManager.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
-        }
-        return host;
-    }
+    
 
     public HttpClient CreateAnonymousClient() =>
         CreateClient(new WebApplicationFactoryClientOptions

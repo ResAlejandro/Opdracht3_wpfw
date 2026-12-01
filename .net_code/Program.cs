@@ -2,29 +2,24 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Opdracht3_wpfw.Data;
 using Opdracht3_wpfw.Models;
+using Opdracht3_wpfw.Policy;        
 using Opdracht3_wpfw.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
-//Hier koppel ik mijn interface services aan services
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogPostService, BlogPostService>();
 
-//Db connectie gebruik de default conectie die te vinden is in de AppSettings
 builder.Services.AddDbContext<AppDatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-//Identity (gebruikers, rollen, inloggen, cookie)
 builder.Services.AddIdentity<User, IdentityRole>()
     .AddEntityFrameworkStores<AppDatabaseContext>();
 
-
-// 401/403 teruggeven in plaats van een redirect naar een loginpagina
+// Krijg nu een 401/403 error inplaats van een not found
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.HttpOnly = true;
@@ -40,32 +35,29 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// policies registreren (CanRead, CanWrite, ManageUsers)
+builder.Services.AddAppAuthorization();
 
 var app = builder.Build();
 
-// rollen aanmaken als ze nog niet bestaan (niet tijdens tests)
-if (!app.Environment.IsEnvironment("Testing"))
+// rollen aanmaken als ze nog niet bestaan (zonder Testing-check)
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    foreach (var role in new[] { "Gast", "Editor", "Admin" })
+    foreach (var role in Roles.All)
     {
         if (!await roleManager.RoleExistsAsync(role))
             await roleManager.CreateAsync(new IdentityRole(role));
     }
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
-
-    app.UseSwaggerUI( c =>
+    app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "ProductsManagement API V1");
     });
-        
 }
 
 app.UseHttpsRedirection();

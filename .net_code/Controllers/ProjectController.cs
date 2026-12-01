@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Opdracht3_wpfw.Dtos;
-using Opdracht3_wpfw.Models;
+using Opdracht3_wpfw.Policy;
 using Opdracht3_wpfw.Services;
-using System.Formats.Asn1;
 
 namespace Opdracht3_wpfw.Controllers
 {
@@ -13,13 +11,13 @@ namespace Opdracht3_wpfw.Controllers
     public class ProjectController(IProjectService service) : ControllerBase
     {
         // Alle projecten ophalen
-        [Authorize]
+        [Authorize(Policy = AppPolicies.CanRead)]
         [HttpGet("GetAll")]
         public async Task<ActionResult<List<ProjectResponse>>> GetProjects()
             => Ok(await service.GetAllProjectsAsync());
 
         // 1 project ophalen op basis van id
-        [Authorize]
+        [Authorize(Policy = AppPolicies.CanRead)]
         [HttpGet("Get/{id}")]
         public async Task<ActionResult<ProjectResponse>> GetProject(int id)
         {
@@ -32,7 +30,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Project aanmaken
-        [Authorize(Roles = "Editor, Admin")]
+        [Authorize(Policy = AppPolicies.CanWrite)]
         [HttpPost("Add")]
         public async Task<ActionResult<ProjectResponse>> AddProject(CreateProjectRequest project)
         {
@@ -41,7 +39,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Een project updaten
-        [Authorize(Roles = "Editor, Admin")]
+        [Authorize(Policy = AppPolicies.CanWrite)]
         [HttpPut("Update/{id}")]
         public async Task<ActionResult> UpdateProject(int id, UpdateProjectRequest project)
         {
@@ -50,7 +48,7 @@ namespace Opdracht3_wpfw.Controllers
         }
 
         //Een project verwijderen
-        [Authorize(Roles = "Editor, Admin")]
+        [Authorize(Policy = AppPolicies.CanWrite)]
         [HttpDelete("Delete/{id}")]
         public async Task<ActionResult> DeleteProject(int id)
         {

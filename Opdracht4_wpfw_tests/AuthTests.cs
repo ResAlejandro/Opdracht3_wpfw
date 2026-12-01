@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Opdracht3_wpfw.Models;
-using Opdracht4_wpfw_tests;
+using Opdracht3_wpfw.Policy;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -32,8 +32,8 @@ public class AuthTests : IDisposable
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
         var user = await userManager.FindByNameAsync("nieuwe_gebruiker");
         Assert.NotNull(user);
-        Assert.NotEqual(request.Password, user!.PasswordHash);          // wachtwoord is gehasht
-        Assert.Equal(new[] { "Gast" }, await userManager.GetRolesAsync(user)); // nooit Editor/Admin
+        Assert.NotEqual(request.Password, user!.PasswordHash);                       // wachtwoord is gehasht
+        Assert.Equal(new[] { Roles.Gast }, await userManager.GetRolesAsync(user));   // nooit Editor/Admin
     }
 
     [Fact]
@@ -162,14 +162,14 @@ public class AuthTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var me = await response.Content.ReadFromJsonAsync<MeResult>();
         Assert.Equal("ikzelf", me!.Username);
-        Assert.Equal(new[] { "Gast" }, me.Roles);
+        Assert.Equal(new[] { Roles.Gast }, me.Roles);
     }
 
     [Fact]
     public async Task Logout_AfterLogin_MeIsNoLongerAccessible()
     {
         // Arrange
-        var client = await _factory.CreateClientForRoleAsync("Gast");
+        var client = await _factory.CreateClientForRoleAsync(Roles.Gast);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("api/Auth/me")).StatusCode);
 
         // Act

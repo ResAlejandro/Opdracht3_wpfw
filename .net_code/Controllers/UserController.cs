@@ -2,10 +2,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Opdracht3_wpfw.Models;
+using Opdracht3_wpfw.Policy;
 
 namespace Opdracht3_wpfw.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = AppPolicies.ManageUsers)]
     [Route("api/[controller]")]
     [ApiController]
     public class UsersController : ControllerBase
