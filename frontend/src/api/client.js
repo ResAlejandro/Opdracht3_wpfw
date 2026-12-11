@@ -1,0 +1,59 @@
+export class ApiError extends Error {
+  constructor(message, status, errors = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
+// Het antwoord kan JSON, gewone tekst of leeg zijn
+async function readBody(result) {
+  if (result.status === 204) return null;
+  const text = await result.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+export async function apiRequest(path, { body, ...options } = {}) {
+  const headers = { ...options.headers };
+  if (body !== undefined && headers["Content-Type"] === undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const request = { ...options, credentials: "include", headers };
+  if (body !== undefined) {
+    request.body = JSON.stringify(body);
+  }
+
+  const result = await fetch(`/api${path}`, request);
+  const details = await readBody(result);
+
+  if (!result.ok) {
+    const fallbacks = {
+       400: "Controleer de invoer.",
+      401: "Niet ingelogd.",
+      403: "Onvoldoende rechten.",
+      404: "Niet gevonden.",
+      409: "Dit bestaat al."
+    };
+
+    let message;
+    let errors = {};
+    if (typeof details === "string") {
+      message = details;                                  // tekst van jouw controller
+    } else if (Array.isArray(details)) {
+      message = details.map((e) => e.description).join(" "); // Identity-fouten
+    } else if (details) {
+      message = details.message;
+      errors = details.errors ?? {};                      // validatiefouten per veld
+    }
+    throw new ApiError(message ?? fallbacks[result.status] ?? `HTTP ${result.status}`, result.status, errors);
+  }
+
+  return details;
+}

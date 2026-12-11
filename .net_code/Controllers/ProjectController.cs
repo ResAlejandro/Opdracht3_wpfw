@@ -11,13 +11,13 @@ namespace Opdracht3_wpfw.Controllers
     public class ProjectController(IProjectService service) : ControllerBase
     {
         // Alle projecten ophalen
-        [Authorize(Policy = AppPolicies.CanRead)]
+        //[Authorize(Policy = AppPolicies.CanRead)]
         [HttpGet("GetAll")]
         public async Task<ActionResult<List<ProjectResponse>>> GetProjects()
             => Ok(await service.GetAllProjectsAsync());
 
         // 1 project ophalen op basis van id
-        [Authorize(Policy = AppPolicies.CanRead)]
+        //[Authorize(Policy = AppPolicies.CanRead)]
         [HttpGet("Get/{id}")]
         public async Task<ActionResult<ProjectResponse>> GetProject(int id)
         {

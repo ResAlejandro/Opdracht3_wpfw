@@ -10,7 +10,7 @@ namespace Opdracht3_wpfw.Controllers
     public class BlogPostController(IBlogPostService service) : ControllerBase
     {
         // Alle blogPosten ophalen
-        [Authorize(Policy = AppPolicies.CanRead)]
+        //[Authorize(Policy = AppPolicies.CanRead)]
         [HttpGet("GetAll")]
         public async Task<ActionResult<List<BlogPostResponse>>> GetBlogPosts()
             => Ok(await service.GetAllBlogPostsAsync());
@@ -18,7 +18,7 @@ namespace Opdracht3_wpfw.Controllers
 
 
         // 1 blogPost ophalen op basis van id
-        [Authorize(Policy = AppPolicies.CanRead)]
+        //[Authorize(Policy = AppPolicies.CanRead)]
         [HttpGet("Get/{id}")]
         public async Task<ActionResult<BlogPostResponse>> GetBlogPost(int id)
         {

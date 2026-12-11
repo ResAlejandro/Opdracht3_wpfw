@@ -1,0 +1,65 @@
+/* Laad Tailwind zodat de classes in JSX werken. */
+@import "tailwindcss";
+
+/* Stel het algemene lettertype en de donkere kleuren in. */
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #f8fafc;
+  background: #070c17;
+}
+
+/* Geef de pagina een minimumformaat en een donkere achtergrond met kleurverloop. */
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 75% 0%, #18294b 0%, #070c17 55%);
+}
+
+/* Maak toetsenbordfocus zichtbaar met een amberkleurige rand. */
+:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 4px;
+}
+
+/* Definieer herbruikbare knop- en formulierstijlen. */
+@layer components {
+  .btn-movies {
+    @apply rounded-lg bg-violet-600 px-4 py-2 text-white;
+    @apply hover:bg-violet-700;
+  }
+}
+
+/* Definieer een optionele utility voor tekstschaduw. */
+@utility text-shadow {
+  text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5);
+}
+
+@layer components {
+  .btn-primary {
+    @apply rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300;
+  }
+  .btn-secondary {
+    @apply rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-200 hover:border-amber-400 hover:text-amber-300;
+  }
+  .btn-primary:disabled, .btn-secondary:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .form-card {
+    @apply my-4 max-w-lg space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5;
+  }
+  .form-card label {
+    @apply block text-sm font-medium;
+  }
+  .form-card input {
+    @apply block w-full rounded-lg border border-white/20 bg-slate-950 px-3 py-2 text-white;
+  }
+  .actions {
+    @apply flex flex-wrap gap-2;
+  }
+  [role="alert"] {
+    @apply text-rose-300;
+  }
+  .success {
+    @apply text-emerald-300;
+  }
+}
