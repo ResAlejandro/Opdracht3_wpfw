@@ -35,11 +35,11 @@ export async function apiRequest(path, { body, ...options } = {}) {
 
   if (!result.ok) {
     const fallbacks = {
-       400: "Controleer de invoer.",
-      401: "Niet ingelogd.",
-      403: "Onvoldoende rechten.",
-      404: "Niet gevonden.",
-      409: "Dit bestaat al."
+       400: "400: Controleer de invoer.",
+      401: "401: Niet ingelogd.",
+      403: "403: Onvoldoende rechten, log in als een editor of admin",
+      404: "404: Niet gevonden.",
+      409: "409: Dit bestaat al."
     };
 
     let message;

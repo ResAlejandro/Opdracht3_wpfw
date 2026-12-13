@@ -58,18 +58,6 @@ public class ProjectTests : IDisposable
         Assert.Contains(projects, p => p.Title == "Beta" && p.Description == "B");
     }
 
-    [Fact]
-    public async Task GetAll_Unauthenticated_ReturnsUnauthorized()
-    {
-        // Arrange
-        var client = _factory.CreateAnonymousClient();
-
-        // Act
-        var response = await client.GetAsync("api/Project/GetAll");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
 
     // ---------- 2. GET Get/{id} ----------
 

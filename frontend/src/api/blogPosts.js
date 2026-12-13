@@ -7,7 +7,7 @@ export const createBlogPost = (post) =>
   apiRequest("/BlogPost/Add", { method: "POST", body: post });
 
 export const updateBlogPost = (id, post) =>
-  apiRequest(`/BlogPost/Update/${id}`, { method: "PUT", body: post });
+  apiRequest(`/BlogPost/Update/${id}`, { method: "PUT", body: { ...post, id } });
 
 export const deleteBlogPost = (id) =>
   apiRequest(`/BlogPost/Delete/${id}`, { method: "DELETE" });

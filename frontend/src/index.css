@@ -50,7 +50,7 @@ body {
   .form-card label {
     @apply block text-sm font-medium;
   }
-  .form-card input {
+  .form-card input, textarea {
     @apply block w-full rounded-lg border border-white/20 bg-slate-950 px-3 py-2 text-white;
   }
   .actions {

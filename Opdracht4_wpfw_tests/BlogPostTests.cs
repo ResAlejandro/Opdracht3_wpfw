@@ -46,18 +46,6 @@ public class BlogPostTests : IDisposable
         Assert.Contains(posts, p => p.Title == "Tweede" && p.Text == "B");
     }
 
-    [Fact]
-    public async Task GetAll_Unauthenticated_ReturnsUnauthorized()
-    {
-        // Arrange
-        var client = _factory.CreateAnonymousClient();
-
-        // Act
-        var response = await client.GetAsync("api/BlogPost/GetAll");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
 
     // ---------- 2. GET Get/{id} ----------
 

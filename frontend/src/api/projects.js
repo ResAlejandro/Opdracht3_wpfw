@@ -7,7 +7,7 @@ export const createProject = (project) =>
   apiRequest("/Project/Add", { method: "POST", body: project });
 
 export const updateProject = (id, project) =>
-  apiRequest(`/Project/Update/${id}`, { method: "PUT", body: { ...project, id } });
+  apiRequest(`/Project/Update/${id}`, { method: "PUT", body: project });
 
 export const deleteProject = (id) =>
   apiRequest(`/Project/Delete/${id}`, { method: "DELETE" });
