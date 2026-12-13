@@ -170,6 +170,33 @@ dotnet test
 
 De HTTP-tests gebruiken `WebApplicationFactory` met een SQLite in-memory database. Ze raken de echte SQL Server dus niet aan.
 
+Resultaat:
+
+```
+[plak hier de uitvoer van dotnet test, bijvoorbeeld "Passed! - Failed: 0, Passed: 63, Skipped: 0, Total: 63"]
+```
+### Frontend-build
+
+```bash
+cd frontend
+npm run build
+```
+
+Resultaat:
+
+```
+> frontend@0.0.0 build
+> vite build
+
+vite v8.4.1 building client environment for production...
+✓ 38 modules transformed.
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:  0.29 kB
+dist/assets/index-CxD5g2G-.css   19.41 kB │ gzip:  4.44 kB
+dist/assets/index-CJPUJ1j7.js   277.71 kB │ gzip: 86.20 kB
+
+✓ built in 427ms
+```
 
 ## Cookie- en CSRF-aandachtspunten voor deployment
 

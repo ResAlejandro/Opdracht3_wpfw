@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Opdracht4_wpfw_tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0cc6b33e2c5f8e30c2c8fdca52405ca2dedf6f20")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+235cbafedb69e5e442709163f6c2feffb86bd92e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Opdracht4_wpfw_tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Opdracht4_wpfw_tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
